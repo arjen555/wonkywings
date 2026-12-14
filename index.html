@@ -1031,6 +1031,22 @@
       font-size:0.95rem; color:#ffcf80;
     }
     #eigen-keuze-teller.genoeg { color:#ffe9a8; }
+    /* Schakelaar bovenin het keuzescherm: 10 per spel of alles in één spel (v1.25) */
+    .eigen-modus-schakel {
+      display:flex; gap:6px; padding:4px; border-radius:14px;
+      background:rgba(0,0,0,0.3); border:1px solid rgba(255,215,0,0.3);
+    }
+    .eigen-modus-knop {
+      flex:1 1 0; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:0.95rem;
+      line-height:1.25; padding:8px 10px; border-radius:10px; cursor:pointer;
+      border:none; background:transparent; color:#cdb98f;
+      transition:background 0.15s, color 0.15s;
+    }
+    .eigen-modus-knop:hover { background:rgba(255,255,255,0.08); color:#fff6c8; }
+    .eigen-modus-knop.gekozen {
+      background:linear-gradient(145deg,#f5c518,#d99a0b); color:#3b2a18;
+      box-shadow:0 2px 8px rgba(0,0,0,0.4);
+    }
     .eigen-knoppen { display:flex; gap:12px; justify-content:center; }
     .eigen-knoppen .geheimwoord-knop:disabled { opacity:0.35; cursor:default; background:rgba(255,255,255,0.1); }
 
@@ -1108,6 +1124,7 @@
     }
     #hoofdsteden-resultaat-titel { color:#ffd700; font-size:1.5rem; font-weight:900; text-align:center; }
     #hoofdsteden-resultaat-score { color:#fff6c8; font-size:2rem; font-weight:800; text-align:center; }
+    #hoofdsteden-resultaat-cijfer { display:none; color:#ffd700; font-size:1.7rem; font-weight:900; text-align:center; margin-top:-10px; }
     /* ── Landenpaspoort: melding bij verdiende verrassingsstempels, en het
        icoontje dat doorlinkt naar het paspoort - gedeeld tussen de
        Hoofdsteden- en Plekken-eindschermen. white-space:pre-line zodat een
@@ -1238,6 +1255,7 @@
       #hoofdsteden-resultaat-kaart { padding:20px 30px; gap:10px; }
       #hoofdsteden-resultaat-titel { font-size:1.2rem; }
       #hoofdsteden-resultaat-score { font-size:1.5rem; }
+      #hoofdsteden-resultaat-cijfer { font-size:1.3rem; margin-top:-4px; }
     }
     /* ── RICHTINGAANWIJZERS ── */
     #richting-rij {
@@ -1790,7 +1808,7 @@
   <div id="score-ticker-onder" class="score-ticker score-ticker-onder">
     <div id="score-ticker-onder-track" class="score-ticker-track"></div>
   </div>
-    <div id="versie-label">V1.24</div>
+    <div id="versie-label">V1.25</div>
   <div id="start-links">
     <img id="start-timbo" src="Timbo.jpg" alt="Timbo"/>
     <div id="prestatie-tip">Trage computer? Kies voor minder detail bij opties</div>
@@ -1893,6 +1911,10 @@
 <div id="eigen-keuze-popup" onclick="if(event.target===this)sluitEigenKeuze()">
   <div class="eigen-kaart" role="dialog" aria-labelledby="eigen-keuze-titel">
     <div class="eigen-titel" id="eigen-keuze-titel"></div>
+    <div class="eigen-modus-schakel" role="radiogroup">
+      <button type="button" class="eigen-modus-knop" id="eigen-modus-10" role="radio" onclick="kiesEigenModus('10')"></button>
+      <button type="button" class="eigen-modus-knop" id="eigen-modus-alle" role="radio" onclick="kiesEigenModus('alle')"></button>
+    </div>
     <input type="text" id="eigen-keuze-zoek" autocomplete="off" spellcheck="false" oninput="filterEigenKeuze()"/>
     <div id="eigen-keuze-lijst"></div>
     <div id="eigen-keuze-teller"></div>
@@ -2139,6 +2161,7 @@
   <div id="hoofdsteden-resultaat-kaart">
     <div id="hoofdsteden-resultaat-titel">🏆 Klaar!</div>
     <div id="hoofdsteden-resultaat-score"></div>
+    <div id="hoofdsteden-resultaat-cijfer"></div>
     <div id="hoofdsteden-resultaat-stempel" class="stempel-melding"></div>
     <button id="hoofdsteden-resultaat-terug-btn" onclick="speelToedeledokie();terugNaarStartMetStempels()"><img src="images/terug-naar-start-knop.png" alt="Terug naar menu"/></button>
     <img id="hoofdsteden-resultaat-boek-icoon" class="eindscherm-boek-icoon" src="images/boek-der-groten-icoon.png" alt="Boek der Groten" onclick="speelGeluidDanNavigeer('boek', () => window.location.href='highscores.html?sectie=hoofdsteden')"/>
@@ -3407,9 +3430,9 @@ function bouwStartscherm() {
 // daarmee vanzelf ook niet mee.
 const EIGEN_KEUZE_MINIMUM = 10;
 const EIGEN_KEUZE_GROEPEN = {
-  europa:      { levelId:'eu-eigen', kiesTekst:'Kies zélf je landen uit',  mijnTekst:'Mijn zelf gekozen landen',      start:{lon:20, lat:52} },
-  wereld:      { levelId:'w-eigen',  kiesTekst:'Kies zélf je landen uit',  mijnTekst:'Mijn zelf gekozen landen',      start:{lon:0,  lat:20} },
-  hoofdsteden: { levelId:'hs-eigen', kiesTekst:'Kies zélf je hoofdsteden', mijnTekst:'Mijn zelf gekozen hoofdsteden', start:{lon:20, lat:30}, hoofdsteden:true },
+  europa:      { levelId:'eu-eigen', eenheid:'landen', kiesTekst:'Kies zélf je landen uit',  mijnTekst:'Mijn zelf gekozen landen',      start:{lon:20, lat:52} },
+  wereld:      { levelId:'w-eigen',  eenheid:'landen', kiesTekst:'Kies zélf je landen uit',  mijnTekst:'Mijn zelf gekozen landen',      start:{lon:0,  lat:20} },
+  hoofdsteden: { levelId:'hs-eigen', eenheid:'steden', kiesTekst:'Kies zélf je hoofdsteden', mijnTekst:'Mijn zelf gekozen hoofdsteden', start:{lon:20, lat:30}, hoofdsteden:true },
 };
 // Wereld-lijst indelen per werelddeel: Europa = alle Europa-levels, daarna de
 // werelddeel-levels van Wereld. Landen die alleen in "Klein maar fijn" of
@@ -3440,6 +3463,25 @@ function zetEigenKeuze(groepId, lijst){
   const o = geefEigenKeuzes();
   if(lijst && lijst.length) o[groepId] = lijst; else delete o[groepId];
   try{ localStorage.setItem(eigenKeuzeSleutel(), JSON.stringify(o)); }catch(e){}
+}
+// Speelwijze per groep (v1.25): '10' = elk spel 10 willekeurige uit de
+// selectie (zoals de gewone levels), 'alle' = alle geselecteerde in één spel.
+// Apart bewaard naast de selectie zelf, zodat bestaande selecties gewoon
+// blijven werken; wie nog niets gekozen heeft, krijgt '10'.
+function eigenModusSleutel(){
+  return 'wonkywings_eigen_modus::' + (localStorage.getItem(SPELERNAAM_SLEUTEL) || 'Speler');
+}
+function geefEigenModus(groepId){
+  try{
+    const o = JSON.parse(localStorage.getItem(eigenModusSleutel()) || '{}');
+    return (o && o[groepId] === 'alle') ? 'alle' : '10';
+  }catch(e){ return '10'; }
+}
+function zetEigenModus(groepId, modus){
+  let o = {};
+  try{ o = JSON.parse(localStorage.getItem(eigenModusSleutel()) || '{}') || {}; }catch(e){ o = {}; }
+  o[groepId] = (modus === 'alle') ? 'alle' : '10';
+  try{ localStorage.setItem(eigenModusSleutel(), JSON.stringify(o)); }catch(e){}
 }
 // Alle kiesbare landen/hoofdsteden voor een groep, als lijst van
 // {titel, items:[{waarde, label, zoek}]} - titel is null als er geen
@@ -3576,7 +3618,7 @@ function startEigenKeuze(groepId, modus){
   LEVELS[cfg.levelId] = {
     id:cfg.levelId, naam:cfg.mijnTekst, kort:'Eigen keuze',
     start:berekenEigenStart(groepId, keuze, cfg.start),
-    landen:[...keuze], altijd_alle:false, beschikbaar:true,
+    landen:[...keuze], altijd_alle:geefEigenModus(groepId) === 'alle', beschikbaar:true,
     hoofdsteden:!!cfg.hoofdsteden, oefen:true,
   };
   startSpel(cfg.levelId, modus);
@@ -3591,6 +3633,9 @@ function openEigenKeuze(groepId){
   eigenKeuzeGroepOpen = groepId;
   const cfg = EIGEN_KEUZE_GROEPEN[groepId];
   document.getElementById('eigen-keuze-titel').textContent = cfg.kiesTekst;
+  document.getElementById('eigen-modus-10').textContent   = '10 '+cfg.eenheid+' per spel';
+  document.getElementById('eigen-modus-alle').textContent = 'Alle geselecteerde '+cfg.eenheid+' per spel';
+  kiesEigenModus(geefEigenModus(groepId), true);
   const zoek = document.getElementById('eigen-keuze-zoek');
   zoek.value = '';
   zoek.placeholder = groepId === 'hoofdsteden' ? 'Zoek een hoofdstad of land...' : 'Zoek een land...';
@@ -3636,6 +3681,17 @@ function openEigenKeuze(groepId){
   werkEigenTellerBij();
   document.getElementById('eigen-keuze-popup').classList.add('tonen');
 }
+let eigenModusInScherm = '10';
+function kiesEigenModus(modus, stil){
+  eigenModusInScherm = (modus === 'alle') ? 'alle' : '10';
+  for(const m of ['10','alle']){
+    const knop = document.getElementById('eigen-modus-'+m);
+    const aan = m === eigenModusInScherm;
+    knop.classList.toggle('gekozen', aan);
+    knop.setAttribute('aria-checked', aan ? 'true' : 'false');
+  }
+  if(!stil) speelGeluid('landenmenuknop');
+}
 function sluitEigenKeuze(){
   document.getElementById('eigen-keuze-popup').classList.remove('tonen');
   eigenKeuzeGroepOpen = null;
@@ -3671,6 +3727,7 @@ function slaEigenKeuzeOp(){
   const gekozen = gekozenInEigenScherm();
   if(gekozen.length < EIGEN_KEUZE_MINIMUM) return;
   zetEigenKeuze(eigenKeuzeGroepOpen, gekozen);
+  zetEigenModus(eigenKeuzeGroepOpen, eigenModusInScherm);
   speelGeluid('landenmenuknop');
   sluitEigenKeuze();
   verversEigenKeuzeRijen();
@@ -3720,6 +3777,16 @@ function toonOefenResultaat(){
   zetOefenrondeMelding(false);
   document.getElementById('hoofdsteden-resultaat-score').textContent =
     goed+' van de '+totaal+(isHs ? ' hoofdsteden' : ' landen')+' goed!';
+  // Schoolcijfer (v1.25): iedereen begint met een 1, de overige 9 punten
+  // verdien je naar verhouding - dus 1 + 9 × goed ÷ totaal, op één decimaal.
+  const cijferEl = document.getElementById('hoofdsteden-resultaat-cijfer');
+  if(totaal > 0){
+    const cijfer = Math.round((1 + 9*goed/totaal)*10)/10;
+    cijferEl.textContent = 'Je cijfer: '+cijfer.toFixed(1).replace('.',',');
+    cijferEl.style.display = 'block';
+  } else {
+    cijferEl.style.display = 'none';
+  }
   document.getElementById('hoofdsteden-resultaat-stempel').textContent =
     'Oefenronde – telt niet mee voor de highscores en stempels';
   document.getElementById('hoofdsteden-resultaat-boek-icoon').style.display = 'none';
@@ -7005,6 +7072,7 @@ function toonHoofdstedenResultaat(goed, totaal){
   // (fsOpslaan() gebeurt verderop in deze functie, ná de verrassings-
   // stempel-toekenning - zie de toelichting daar.)
   document.getElementById('hoofdsteden-resultaat-score').textContent = goed+' van de '+totaal+' hoofdsteden goed!';
+  document.getElementById('hoofdsteden-resultaat-cijfer').style.display = 'none';
   // ── Landenpaspoort: 6 of 7 goed = 1 verrassingsstempel, 8 of 9 goed = 2, alles goed = 3 ──
   let aantalStempels = 0;
   if(goed === totaal) aantalStempels = 3;
